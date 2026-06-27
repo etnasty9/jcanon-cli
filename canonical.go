@@ -40,7 +40,11 @@ func writeValue(buf *bytes.Buffer, value any) error {
 		}
 		buf.Write(encoded)
 	case json.Number:
-		buf.WriteString(v.String())
+		number, err := NormalizeNumber(v)
+		if err != nil {
+			return err
+		}
+		buf.WriteString(number)
 	case []any:
 		buf.WriteByte('[')
 		for i, item := range v {
