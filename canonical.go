@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"sort"
 )
 
@@ -14,6 +15,14 @@ func Canonicalize(data []byte) ([]byte, error) {
 	var value any
 	if err := dec.Decode(&value); err != nil {
 		return nil, fmt.Errorf("decode: %w", err)
+	}
+
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
+		if err == nil {
+			return nil, fmt.Errorf("trailing JSON value")
+		}
+		return nil, fmt.Errorf("trailing data: %w", err)
 	}
 
 	var buf bytes.Buffer
